@@ -8,6 +8,7 @@ endif()
 # mod is always loaded. Each feature has its own switch in the mod settings.
 set(BRUTAL_DATA_FILES
     l10n/BrutalEmission/en.yaml
+    l10n/BrutalAlifeUI/en.yaml
     l10n/BrutalMorrowind/en.yaml
     l10n/BrutalMorrowind/ru.yaml
     scripts/brutal_morrowind/actor.lua
@@ -18,6 +19,11 @@ set(BRUTAL_DATA_FILES
     scripts/brutal_morrowind/alife/sim/data.lua
     scripts/brutal_morrowind/alife/sim/rng.lua
     scripts/brutal_morrowind/alife/sim/sim.lua
+    scripts/brutal_morrowind/alife_ui/bindings.lua
+    scripts/brutal_morrowind/alife_ui/global.lua
+    scripts/brutal_morrowind/alife_ui/player.lua
+    scripts/brutal_morrowind/alife_ui/settings_menu.lua
+    scripts/brutal_morrowind/alife_ui/viewmodel.lua
     scripts/brutal_morrowind/clinch.lua
     scripts/brutal_morrowind/camera_motion.lua
     scripts/brutal_morrowind/clinch_fx.lua
