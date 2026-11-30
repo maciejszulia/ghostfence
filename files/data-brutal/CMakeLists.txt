@@ -8,6 +8,7 @@ endif()
 # mod is always loaded. Each feature has its own switch in the mod settings.
 set(BRUTAL_DATA_FILES
     l10n/BrutalEmission/en.yaml
+    l10n/BrutalAlife/en.yaml
     l10n/BrutalAlifeUI/en.yaml
     l10n/BrutalMorrowind/en.yaml
     l10n/BrutalMorrowind/ru.yaml
@@ -16,6 +17,10 @@ set(BRUTAL_DATA_FILES
     scripts/brutal_morrowind/adrenaline_fx.lua
     scripts/brutal_morrowind/adrenaline_time.lua
     scripts/brutal_morrowind/adrenaline_ui.lua
+    scripts/brutal_morrowind/alife/actor.lua
+    scripts/brutal_morrowind/alife/global.lua
+    scripts/brutal_morrowind/alife/guard.lua
+    scripts/brutal_morrowind/alife/player.lua
     scripts/brutal_morrowind/alife/sim/data.lua
     scripts/brutal_morrowind/alife/sim/rng.lua
     scripts/brutal_morrowind/alife/sim/sim.lua

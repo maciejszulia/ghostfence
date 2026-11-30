@@ -17,7 +17,9 @@ D.constants = {
     hoursPerCell = 1.0, -- PLACEHOLDER; travel time of a land edge per grid cell
     seaHoursPerCell = 0.5, -- PLACEHOLDER
     maxHops = 8, -- PLACEHOLDER
-    goalBase = { patrol = 3, trade = 4, hunt = 3, migrate = 2, ambush = 3, raid = 2, capture = 2, garrison = 1, expand = 2 }, -- PLACEHOLDER
+    -- capture 2.5 (was 2): at storyLevel 0 bandits, smugglers and the Tong take an unprotected node
+    -- about twice per 500 game hours (diagnostic test 14); 3 gave 5 changes, 2 gave 0.3. PLACEHOLDER
+    goalBase = { patrol = 3, trade = 4, hunt = 3, migrate = 2, ambush = 3, raid = 2, capture = 2.5, garrison = 1, expand = 2 },
     weightDistance = 0.5, -- PLACEHOLDER
     weightOwner = 1.5, -- PLACEHOLDER
     -- Hours a squad stays at its goal node; -1 = until re-goaled at random (garrisonRegoalChance per hour).
@@ -389,7 +391,7 @@ D.squadTypes = {
         members = { { { ids = { 'alife_ashlander_hunter' }, min = 2, max = 3 } } } },
     camonna_gang = { faction = 'CAM', goals = { 'ambush', 'capture' }, spawnAt = { 'any' },
         members = { { { ids = { 'alife_camonna_thug' }, min = 3, max = 3 } } } },
-    smuggler_run = { faction = 'SMG', goals = { 'trade', 'ambush' }, spawnAt = { 'any' }, sea = true,
+    smuggler_run = { faction = 'SMG', goals = { 'trade', 'ambush', 'capture' }, spawnAt = { 'any' }, sea = true,
         members = { { { ids = { 'a shady smuggler' }, min = 2, max = 2 }, { ids = { 'a smuggler boss' }, min = 1, max = 1 } } } },
     slaver_convoy = { faction = 'SLV', goals = { 'trade' }, spawnAt = { 'any' }, flee = true, sea = true,
         members = { { { ids = { 'alife_slaver' }, min = 2, max = 2 }, { ids = { 'alife_slave' }, min = 1, max = 2 } } } },

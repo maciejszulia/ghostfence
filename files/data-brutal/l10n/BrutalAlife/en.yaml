@@ -1,0 +1,21 @@
+GroupName: A-Life
+GroupDescription: "Squads of Vvardenfell's factions travel, fight and take strongholds while you are away. Towns, camps, forts and quest locations never change hands."
+enabled: Enable A-Life
+enabledDescription: "Off: squads near you disappear and the simulation stops. Turn off before removing the mod."
+density: Squad density
+densityDescription: "Maximum number of squads on Vvardenfell: 30, 60 or 90."
+low: Low
+medium: Medium
+high: High
+online: Squads near you
+onlineDescription: "Off: the simulation runs, but no squad appears as actors (for weak computers)."
+maxOnlineActors: Maximum A-Life actors near you
+maxOnlineActorsDescription: "Squads closest to you appear first."
+factionsHuman: Great Houses, Legion, Temple, outlaws
+factionsHumanDescription: "Legion, Redoran, Hlaalu, Telvanni, Temple, Ashlanders, Camonna Tong, smugglers, slavers, bandits and caravans."
+factionsWildlife: Wildlife herds
+factionsWildlifeDescription: "Guar, alit, nix-hounds, kagouti and cliff racers."
+sixthHouse: Sixth House
+sixthHouseDescription: "Ash creatures and corprus beasts; they spread as the main quest advances."
+debugLog: Debug log
+debugLogDescription: "Write squad, fight and ownership events to openmw.log."
