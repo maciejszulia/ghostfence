@@ -14,6 +14,8 @@ file(GLOB UNITTEST_SRC_FILES
 
     mwrender/testbrutalblood.cpp
 
+    mwmechanics/testbrutalstamina.cpp
+
     mwphysics/testprojectileshield.cpp
 
     mwdialogue/testkeywordsearch.cpp

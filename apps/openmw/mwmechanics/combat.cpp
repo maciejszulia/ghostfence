@@ -1293,7 +1293,8 @@ namespace MWMechanics
         }
     }
 
-    void applyFatigueLoss(const MWWorld::Ptr& attacker, const MWWorld::Ptr& weapon, float attackStrength, bool melee)
+    void applyFatigueLoss(
+        const MWWorld::Ptr& attacker, const MWWorld::Ptr& weapon, float attackStrength, bool melee, int attackType)
     {
         // somewhat of a guess, but using the weapon weight makes sense
         const MWWorld::Store<ESM::GameSetting>& store
@@ -1312,9 +1313,9 @@ namespace MWMechanics
         {
             auto& stamina = stats.mBrutalStamina;
             const float weight = weapon.isEmpty() ? 0.f : weapon.getClass().getWeight(weapon);
-            const float fraction = BrutalStamina::ordinarySwingFraction(stamina, weight,
-                stats.mBrutalFastStrike, attackStrength,
-                MWBase::Environment::get().getWorld()->getTimeManager()->getSimulationTime());
+            const float fraction
+                = BrutalStamina::ordinarySwingFraction(stamina, weight, stats.mBrutalFastStrike, attackStrength,
+                    MWBase::Environment::get().getWorld()->getTimeManager()->getSimulationTime(), attackType);
             stamina.mSwingCost = blockStaminaCost(fatigue, fraction);
             fatigue.setCurrent(std::max(0.f, fatigue.getCurrent() - stamina.mSwingCost));
             stats.setFatigue(fatigue);
