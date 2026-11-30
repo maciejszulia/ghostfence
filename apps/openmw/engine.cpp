@@ -604,7 +604,7 @@ void OMW::Engine::createWindow()
     {
         while (!mWindow)
         {
-            mWindow = SDL_CreateWindow("Brutal Morrowind", posX, posY, width, height, flags);
+            mWindow = SDL_CreateWindow("Ghostfence", posX, posY, width, height, flags);
             if (!mWindow)
             {
                 // Try with a lower AA

@@ -30,9 +30,16 @@ namespace Version
         return @OPENMW_POSTPROCESSING_API_REVISION@;
     }
 
+    std::string_view getGhostfenceVersion()
+    {
+        return "@GHOSTFENCE_VERSION@";
+    }
+
     std::string getOpenmwVersionDescription()
     {
-        std::string str = "OpenMW version ";
+        std::string str = "Ghostfence ";
+        str += getGhostfenceVersion();
+        str += "\nOpenMW version ";
         str += getVersion();
         if (!getCommitHash().empty())
         {
