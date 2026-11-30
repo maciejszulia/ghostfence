@@ -587,7 +587,8 @@ function Sim:_fight(a, b, bystanders, place, events)
     a.lastFightHour, b.lastFightHour = hour, hour
     local ga, gb = pa ^ C.gamma, pb ^ C.gamma
     local pA = (ga + gb) > 0 and ga / (ga + gb) or 0.5
-    local ev = { kind = 'fight', a = a.id, b = b.id, node = place.node, from = place.from, to = place.to, hour = hour }
+    local ev = { kind = 'fight', a = a.id, b = b.id, node = place.node, from = place.from, to = place.to, hour = hour,
+        aFaction = a.faction, aType = a.type, bFaction = b.faction, bType = b.type }
     events[#events + 1] = ev
     local typeA, typeB = self.data.squadTypes[a.type], self.data.squadTypes[b.type]
     if typeA.flee and pA < C.fleeBelow and rng:next() < C.fleeChance and self:_flee(a) then
@@ -659,7 +660,8 @@ function Sim:_removeDead(events, cause)
             keep[#keep + 1] = sq
         else
             self._byId[sq.id] = nil
-            events[#events + 1] = { kind = 'squadDied', id = sq.id, type = sq.type, faction = sq.faction, cause = cause or 'fight' }
+            events[#events + 1] = { kind = 'squadDied', id = sq.id, type = sq.type, faction = sq.faction, node = sq.node,
+                cause = cause or 'fight' }
         end
     end
     self.s.squads = keep

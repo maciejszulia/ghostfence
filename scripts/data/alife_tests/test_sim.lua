@@ -370,4 +370,47 @@ test('13 interface: position, grid, online, deaths', function()
     check(sim:squadPosition(id) == nil, 'position of a removed squad')
 end)
 
+test('14 tuning: outlaws take unprotected nodes at story level 0', function()
+    -- Owner order 2026-11-30: at storyLevel 0 bandits and smugglers must sometimes capture
+    -- unprotected nodes (at least 1 owner change per 500 game hours on average).
+    local seeds, changes, by = 10, 0, {}
+    for seed = 1, seeds do
+        local sim = Sim.new(data, seed, 0, { density = 'medium' })
+        for h = 1, 500 do
+            for _, e in ipairs(sim:advanceTo(h)) do
+                if e.kind == 'ownerChanged' then
+                    check(not nodeById[e.node].protected, 'protected node %s changed owner', e.node)
+                    changes = changes + 1
+                    by[e.to] = (by[e.to] or 0) + 1
+                end
+            end
+        end
+    end
+    print(string.format('     owner changes per 500 h at level 0: %.2f (BAN %d, SMG %d, CAM %d)',
+        changes / seeds, by.BAN or 0, by.SMG or 0, by.CAM or 0))
+    check(changes >= seeds, 'only %d owner changes in %d runs of 500 h', changes, seeds)
+    check((by.BAN or 0) > 0 and (by.SMG or 0) > 0, 'BAN %d, SMG %d captures', by.BAN or 0, by.SMG or 0)
+end)
+
+test('15 events: fight carries factions, squadDied carries node', function()
+    local sim = Sim.new(data, 5, 0, { density = 'low' })
+    local a = sim:spawnSquad('bandit_gang', 'valenvaryon')
+    local b = sim:spawnSquad('ashlander_hunt', 'valenvaryon')
+    for _, id in ipairs({ a, b }) do
+        local sq = sim:squad(id)
+        sq.goal, sq.goalNode, sq.dwell = 'garrison', 'valenvaryon', -1
+    end
+    local fight
+    for _, e in ipairs(sim:advanceTo(1)) do
+        if e.kind == 'fight' and e.node == 'valenvaryon' then fight = e end
+    end
+    check(fight, 'no fight')
+    local fa, fb = fight.a == a and 'BAN' or 'ASH', fight.b == b and 'ASH' or 'BAN'
+    check(fight.aFaction == fa and fight.bFaction == fb and fight.aType and fight.bType, 'fight factions')
+    local id = sim:spawnSquad('legion_patrol', 'balmora')
+    local ev
+    for i = 1, #sim:squad(id).members do ev = sim:reportMemberDied(id, i) end
+    check(ev[1] and ev[1].kind == 'squadDied' and ev[1].node == 'balmora', 'squadDied node')
+end)
+
 return tests
