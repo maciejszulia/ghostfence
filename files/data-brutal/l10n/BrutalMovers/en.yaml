@@ -1,0 +1,10 @@
+PageName: "Brutal Morrowind: Living World Movers"
+PageDescription: "Boats on the sea lanes and the Odai, gondolas in the Vivec canals. They move on their own; you cannot ride them yet."
+GroupName: Boats and gondolas
+GroupDescription: "Settings are saved with each game."
+enabled: Enable boats and gondolas
+enabledDescription: "Off: every moving boat and gondola is removed. Docked boats from the original game always stay."
+maxBoats: Boats near you (at most)
+maxBoatsDescription: "How many moving boats and gondolas can be near you at the same time, from 0 to 3. Fewer boats cost less frame time."
+logFrameTime: Log frame time
+logFrameTimeDescription: "Every 10 seconds, write frame times with and without nearby boats to openmw.log."

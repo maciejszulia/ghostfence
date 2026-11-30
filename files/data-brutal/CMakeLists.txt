@@ -9,6 +9,7 @@ endif()
 set(BRUTAL_DATA_FILES
     l10n/BrutalEmission/en.yaml
     l10n/BrutalAlifeUI/en.yaml
+    l10n/BrutalMovers/en.yaml
     l10n/BrutalMorrowind/en.yaml
     l10n/BrutalMorrowind/ru.yaml
     scripts/brutal_morrowind/actor.lua
@@ -39,6 +40,10 @@ set(BRUTAL_DATA_FILES
     scripts/brutal_morrowind/global.lua
     scripts/brutal_morrowind/input_bindings.lua
     scripts/brutal_morrowind/kick_global.lua
+    scripts/brutal_morrowind/movers/ambient.lua
+    scripts/brutal_morrowind/movers/global.lua
+    scripts/brutal_morrowind/movers/settings_menu.lua
+    scripts/brutal_morrowind/movers/vehicle.lua
     scripts/brutal_morrowind/native_impulse.lua
     scripts/brutal_morrowind/object_grab.lua
     scripts/brutal_morrowind/player.lua
