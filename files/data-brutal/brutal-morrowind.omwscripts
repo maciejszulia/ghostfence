@@ -23,3 +23,5 @@ PLAYER: scripts/brutal_morrowind/emission/player.lua
 MENU: scripts/brutal_morrowind/alife_ui/settings_menu.lua
 GLOBAL: scripts/brutal_morrowind/alife_ui/global.lua
 PLAYER: scripts/brutal_morrowind/alife_ui/player.lua
+MENU: scripts/brutal_morrowind/hands/settings_menu.lua
+PLAYER: scripts/brutal_morrowind/hands/player.lua

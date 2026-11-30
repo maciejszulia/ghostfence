@@ -8,6 +8,7 @@ endif()
 # mod is always loaded. Each feature has its own switch in the mod settings.
 set(BRUTAL_DATA_FILES
     l10n/BrutalEmission/en.yaml
+    l10n/BrutalHands/en.yaml
     l10n/BrutalAlifeUI/en.yaml
     l10n/BrutalMorrowind/en.yaml
     l10n/BrutalMorrowind/ru.yaml
@@ -37,6 +38,12 @@ set(BRUTAL_DATA_FILES
     scripts/brutal_morrowind/emission/settings_menu.lua
     scripts/brutal_morrowind/feedback_player.lua
     scripts/brutal_morrowind/global.lua
+    scripts/brutal_morrowind/hands/bindings.lua
+    scripts/brutal_morrowind/hands/player.lua
+    scripts/brutal_morrowind/hands/settings_menu.lua
+    scripts/brutal_morrowind/hands/state.lua
+    scripts/brutal_morrowind/hands/wheel.lua
+    scripts/brutal_morrowind/hands/wheel_layout.lua
     scripts/brutal_morrowind/input_bindings.lua
     scripts/brutal_morrowind/kick_global.lua
     scripts/brutal_morrowind/native_impulse.lua
