@@ -17,3 +17,6 @@ PLAYER: scripts/brutal_morrowind/camera_motion.lua
 PLAYER: scripts/brutal_morrowind/object_grab.lua
 
 GLOBAL: scripts/brutal_morrowind/kick_global.lua
+MENU: scripts/brutal_morrowind/alife_ui/settings_menu.lua
+GLOBAL: scripts/brutal_morrowind/alife_ui/global.lua
+PLAYER: scripts/brutal_morrowind/alife_ui/player.lua
