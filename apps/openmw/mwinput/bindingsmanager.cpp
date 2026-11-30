@@ -279,7 +279,7 @@ namespace MWInput
         defaultKeyBindings[A_Console] = SDL_SCANCODE_GRAVE;
         defaultKeyBindings[A_Run] = SDL_SCANCODE_LSHIFT;
         defaultKeyBindings[A_Sneak] = SDL_SCANCODE_C;
-        defaultKeyBindings[A_AutoMove] = SDL_SCANCODE_Q;
+        defaultKeyBindings[A_AutoMove] = SDL_SCANCODE_Z; // Brutal Morrowind: Q opens the Twin-Hand Wheel
         defaultKeyBindings[A_Jump] = SDL_SCANCODE_SPACE;
         defaultKeyBindings[A_Journal] = SDL_SCANCODE_J;
         defaultKeyBindings[A_Rest] = SDL_SCANCODE_T;

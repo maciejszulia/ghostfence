@@ -30,3 +30,5 @@ PLAYER: scripts/brutal_morrowind/alife/player.lua
 MENU: scripts/brutal_morrowind/movers/settings_menu.lua
 GLOBAL: scripts/brutal_morrowind/movers/global.lua
 CUSTOM: scripts/brutal_morrowind/movers/vehicle.lua
+MENU: scripts/brutal_morrowind/hands/settings_menu.lua
+PLAYER: scripts/brutal_morrowind/hands/player.lua
