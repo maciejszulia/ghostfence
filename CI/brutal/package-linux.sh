@@ -6,8 +6,9 @@ SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORK="$(realpath "$1")"
 OUT="$(realpath -m "$2")"
 DEPS=/opt/deps
-VERSION="$(sed -n 's/^set(BRUTAL_VERSION_\(MAJOR\|MINOR\|RELEASE\) \([0-9]*\))$/\2/p' "$SRC/CMakeLists.txt" | paste -sd.)"
-NAME="BrutalMorrowind-$VERSION-Linux-64Bit"
+VERSION="$(sed -n 's/^set(GHOSTFENCE_VERSION "\([0-9.]*\)")$/\1/p' "$SRC/CMakeLists.txt")"
+[ -n "$VERSION" ] || { echo "GHOSTFENCE_VERSION not found in CMakeLists.txt" >&2; exit 1; }
+NAME="Ghostfence-$VERSION-Linux-64Bit"
 mkdir -p "$OUT"
 
 PKG="$WORK/$NAME"

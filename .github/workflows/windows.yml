@@ -200,13 +200,13 @@ jobs:
     - name: Store OpenMW build artifacts
       uses: actions/upload-artifact@v6
       with:
-        name: brutalmorrowind-windows-${{ inputs.msvc }}-${{ github.sha }}
+        name: ghostfence-windows-${{ inputs.msvc }}-${{ github.sha }}
         path: ${{ github.workspace }}/install/*
 
     - name: Store log etc. artifacts
       uses: actions/upload-artifact@v6
       with:
-        name: brutalmorrowind-windows-${{ inputs.msvc }}-logs-and-stuff-${{ github.sha }}
+        name: ghostfence-windows-${{ inputs.msvc }}-logs-and-stuff-${{ github.sha }}
         path: |
           ${{ github.workspace }}/build/compile_commands.json
           ${{ github.workspace }}/build/**/*.log

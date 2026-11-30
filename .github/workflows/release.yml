@@ -30,12 +30,12 @@ jobs:
 
     - uses: actions/download-artifact@v5
       with:
-        name: brutalmorrowind-linux-${{ github.sha }}
+        name: ghostfence-linux-${{ github.sha }}
         path: dist
 
     - uses: actions/download-artifact@v5
       with:
-        name: brutalmorrowind-windows-2022-${{ github.sha }}
+        name: ghostfence-windows-2022-${{ github.sha }}
         path: dist
 
     - name: Create the draft release
@@ -44,7 +44,7 @@ jobs:
       run: >
         gh release create "${{ github.ref_name }}"
         dist/*.tar.gz dist/*.exe
-        --title "Brutal Morrowind ${GITHUB_REF_NAME#v}"
+        --title "Ghostfence ${GITHUB_REF_NAME#v}"
         --notes-file CI/brutal/release-notes.md
         --draft
         --verify-tag

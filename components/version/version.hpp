@@ -8,6 +8,7 @@
 namespace Version
 {
     std::string_view getVersion();
+    std::string_view getGhostfenceVersion();
     std::string_view getCommitHash();
     std::string_view getTagHash();
     int getLuaApiRevision();
