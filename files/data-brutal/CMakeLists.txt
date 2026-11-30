@@ -14,6 +14,9 @@ set(BRUTAL_DATA_FILES
     scripts/brutal_morrowind/adrenaline_fx.lua
     scripts/brutal_morrowind/adrenaline_time.lua
     scripts/brutal_morrowind/adrenaline_ui.lua
+    scripts/brutal_morrowind/alife/sim/data.lua
+    scripts/brutal_morrowind/alife/sim/rng.lua
+    scripts/brutal_morrowind/alife/sim/sim.lua
     scripts/brutal_morrowind/clinch.lua
     scripts/brutal_morrowind/camera_motion.lua
     scripts/brutal_morrowind/clinch_fx.lua
