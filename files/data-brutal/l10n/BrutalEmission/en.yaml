@@ -1,0 +1,44 @@
+PageName: "Brutal Morrowind: Red Mountain Emission"
+PageDescription: "Periodic blight pulses inside the Red Mountain region only. Outside the Ghostfence nothing changes. Emissions end when Dagoth Ur is destroyed."
+GroupName: Emission
+enabled: Enable emissions
+enabledDescription: "Off: no emissions and no forced blight weather."
+mode: Mode
+modeDescription: "Dream: the pulse cannot kill; a player left outdoors at low health is taken by the Dream and wakes at Ghostgate or at a Sixth House citadel. Lethal: the pulse can kill. Mild: blight disease only, no damage."
+dream: Dream
+lethal: Lethal
+mild: Mild
+intervalMinHours: Minimum interval (game hours)
+intervalMinHoursDescription: "Shortest time between two emissions."
+intervalMaxHours: Maximum interval (game hours)
+intervalMaxHoursDescription: "Longest time between two emissions. Never lower than the minimum."
+warningSeconds: Warning time (seconds)
+warningSecondsDescription: "Time to find a roof between the first rumble and the pulse."
+damagePerSecondPct: Damage per second (% of health)
+damagePerSecondPctDescription: "Damage for each of the 15 seconds of the pulse. A helmet blocks 15 %. Resist Blight Disease blocks its magnitude in percent, at most 50 %."
+dreamThresholdPct: Dream threshold (% of health)
+dreamThresholdPctDescription: "Dream mode: a player outdoors below this health when the pulse ends is taken by the Dream."
+diseaseChancePct: Blight disease chance (%)
+diseaseChancePctDescription: "Chance to catch a blight disease when the pulse ends outdoors. Resist Blight Disease lowers it."
+affectsAlife: Affect A-Life
+affectsAlifeDescription: "Send the pulse to the A-Life simulation, if it is installed."
+warningStart: "The Mountain stirs. Find a roof."
+impulseStart: "The Mountain exhales. Ash burns in your lungs."
+aftermath: "The Mountain sleeps."
+diseaseCaught: "The ash takes root in you: {name}."
+dreamTaken: "The ground tilts. The Dream takes you."
+wokeGhostgate: "You wake at Ghostgate. Buoyant Armigers found you by the Ghostfence and carried you here."
+wokeCitadel: "You wake before a Sixth House citadel. Ash ghouls dragged you to their master's door."
+markGained: "Dreamer's Mark: the Dream still holds you. A Temple, or time, will free you."
+markCured: "The Temple's incense quiets the Dream. The Mark fades."
+markExpired: "The Dream lets go of you at last."
+whisper1: "A whisper in the ash: little sleeper, the Mountain remembers your name."
+whisper2: "A whisper in the ash: why run? Every roof on this island falls to me in the end."
+whisper3: "A whisper in the ash: your blood is already ash. You have not noticed yet."
+whisper4: "A whisper in the ash: I have kept a bed for you beneath the Heart."
+whisper5: "A whisper in the ash: listen. The Mountain breathes, and you breathe with it."
+whisper6: "A whisper in the ash: the fence of ghosts cannot hold the Dream forever."
+nightmare1: "You dream of a red sky and a voice that calls you kin."
+nightmare2: "In your sleep you walk ash roads toward a door without a handle."
+nightmare3: "You wake with the taste of ash on your tongue."
+nightmare4: "Masked faces dance at the edge of your sight, then are gone."
