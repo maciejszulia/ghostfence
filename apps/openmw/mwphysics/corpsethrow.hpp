@@ -25,6 +25,16 @@ namespace MWPhysics::CorpseThrow
         return sMinSpeed + sSpeedPerStrength * std::clamp(strength, 0.f, sMaxStrength);
     }
 
+    // The corpse leaves the hands at exactly the Strength speed along the aim, plus the item throw's fixed lift.
+    // Hand and player motion are not added, so the documented speed is the launch speed.
+    constexpr float sLift = 55.f;
+    inline osg::Vec3f launchVelocity(osg::Vec3f direction, float strength)
+    {
+        if (direction.normalize() < 1e-4f)
+            direction = osg::Vec3f(0.f, 1.f, 0.f);
+        return direction * throwSpeed(strength) + osg::Vec3f(0.f, 0.f, sLift);
+    }
+
     // Speed into the surface; the normal points from the surface towards the body.
     inline float impactSpeed(const osg::Vec3f& velocity, osg::Vec3f surfaceNormal)
     {

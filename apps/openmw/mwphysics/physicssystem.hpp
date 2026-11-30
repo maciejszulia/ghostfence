@@ -153,6 +153,7 @@ namespace MWPhysics
         float mass = 1.f;
         float radius = 4.f;
         bool dualGrip = false;
+        unsigned fragment = 0; // the held fragment, Ragdoll::WholeBodyFragment for a whole corpse
     };
 
     struct HeldObjectGrip

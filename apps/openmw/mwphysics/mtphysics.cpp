@@ -43,9 +43,9 @@
 #include "contacttestwrapper.h"
 #include "corpsethrow.hpp"
 #include "movementsolver.hpp"
+#include "playerkinetics.hpp"
 #include "object.hpp"
 #include "physicssystem.hpp"
-#include "playerkinetics.hpp"
 #include "projectile.hpp"
 
 namespace MWPhysics
@@ -1011,6 +1011,13 @@ namespace MWPhysics
             {
                 m_collisionFilterGroup = CollisionType_Dynamic;
                 m_collisionFilterMask = CollisionType_World | CollisionType_Door | CollisionType_HeightMap;
+            }
+
+            // Loose props and released ragdoll equipment are dynamic; only static world, doors and terrain gib.
+            bool needsCollision(btBroadphaseProxy* proxy0) const override
+            {
+                return btCollisionWorld::ContactResultCallback::needsCollision(proxy0)
+                    && (proxy0->m_collisionFilterGroup & CollisionType_Dynamic) == 0;
             }
 
             btScalar addSingleResult(btManifoldPoint& cp, const btCollisionObjectWrapper* colObj0Wrap, int, int,

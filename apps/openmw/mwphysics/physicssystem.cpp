@@ -2126,7 +2126,10 @@ namespace MWPhysics
                 grip.thickness = (fragment & 3u) ? 5.f : 4.5f;
             }
             if (info)
+            {
                 *info = { grip.half, mass, grip.half.length(), grip.dual };
+                info->fragment = fragment;
+            }
             return true;
         }
         if (!canHoldObject(ptr))
@@ -2392,7 +2395,7 @@ namespace MWPhysics
                 const float strength = holder.isEmpty()
                     ? 0.f
                     : holder.getClass().getCreatureStats(holder).getAttribute(ESM::Attribute::Strength).getModified();
-                vel = launchDir * CorpseThrow::throwSpeed(strength) + osg::Vec3f(0, 0, 55.f);
+                vel = CorpseThrow::launchVelocity(launchDir, strength);
             }
             else if (adrenaline)
             {
@@ -2407,9 +2410,12 @@ namespace MWPhysics
                 vel = launchDir * speed + osg::Vec3f(0, 0, 55.f);
             }
             // Keep the aimed flight predictable while transferring the actual hand motion.
-            const float along = mHeldVelocity * launchDir;
-            vel += launchDir * std::clamp(along * .35f, -110.f, 150.f)
-                + (mHeldVelocity - launchDir * along) * .10f;
+            if (!corpse)
+            {
+                const float along = mHeldVelocity * launchDir;
+                vel += launchDir * std::clamp(along * .35f, -110.f, 150.f)
+                    + (mHeldVelocity - launchDir * along) * .10f;
+            }
             osg::Vec3f right = launchDir ^ osg::Vec3f(0, 0, 1);
             if (right.normalize() < 1e-4f)
                 right = osg::Vec3f(1, 0, 0);
@@ -2418,7 +2424,9 @@ namespace MWPhysics
                 ang *= .25f; // A whole body tumbles slowly instead of spinning like a prop.
             thrown = true;
         }
-        const bool released = mTaskScheduler->releaseHeldObject(owner, vel, ang, thrown, adrenaline, mass, corpse);
+        // A corpse never takes the adrenaline throw path, including its hit reaction.
+        const bool released
+            = mTaskScheduler->releaseHeldObject(owner, vel, ang, thrown, adrenaline && !corpse, mass, corpse);
         mHeldObject = MWWorld::Ptr();
         mHeldFragment = 0;
         return released;
@@ -2449,7 +2457,9 @@ namespace MWPhysics
                 { hit.item = obj->getPtr(); break; }
             if (hit.item.isEmpty())
                 for (const auto& [ref, ragdoll] : mRagdolls)
-                    if (ragdoll->detachedFragment(entry.item))
+                    if (ragdoll->detachedFragment(entry.item)
+                        || (!ragdoll->getCollisionBodies().empty()
+                            && ragdoll->getCollisionBodies().front() == entry.item && ragdoll->isIntact()))
                     { hit.item = ragdoll->getPtr(); break; }
             for (const auto& [ref, actor] : mActors)
             {
@@ -2594,7 +2604,10 @@ namespace MWPhysics
 
         const float speed = hit.velocity.length();
         const float kinetic = hit.mass * (speed / 900.f);
-        const ESM::RefId objId = hit.item.isEmpty() ? ESM::RefId() : hit.item.getCellRef().getRefId();
+        // A thrown corpse is not a weapon or item source for the hit.
+        const ESM::RefId objId = hit.item.isEmpty() || hit.item.getClass().isActor()
+            ? ESM::RefId()
+            : hit.item.getCellRef().getRefId();
 
         result.reaction = chooseThrownReaction(hit.victim, hit.attacker, hit.hitPos, horiz, hit.mass);
         result.headHit = result.reaction.find("head_") != std::string::npos;

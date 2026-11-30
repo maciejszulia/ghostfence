@@ -24,6 +24,20 @@ namespace
         EXPECT_FLOAT_EQ(throwSpeed(std::numeric_limits<float>::infinity()), 300.f);
     }
 
+    TEST(CorpseThrow, LaunchVelocityIsTheStrengthSpeedAlongTheAimPlusFixedLift)
+    {
+        const osg::Vec3f strong = launchVelocity(osg::Vec3f(1.f, 0.f, 0.f), 100.f);
+        EXPECT_FLOAT_EQ(strong.x(), 900.f);
+        EXPECT_FLOAT_EQ(strong.y(), 0.f);
+        EXPECT_FLOAT_EQ(strong.z(), 55.f);
+        const osg::Vec3f average = launchVelocity(osg::Vec3f(0.f, 3.f, 0.f), 50.f); // unnormalized aim
+        EXPECT_FLOAT_EQ(average.y(), 600.f);
+        EXPECT_FLOAT_EQ(average.z(), 55.f);
+        const osg::Vec3f fallback = launchVelocity(osg::Vec3f(), 0.f);
+        EXPECT_FLOAT_EQ(fallback.y(), 300.f);
+        EXPECT_FLOAT_EQ(fallback.z(), 55.f);
+    }
+
     TEST(CorpseThrow, ImpactSpeedUsesOnlyTheComponentIntoTheSurface)
     {
         const osg::Vec3f wall(-1.f, 0.f, 0.f); // wall facing the thrower on the -X side

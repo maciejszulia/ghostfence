@@ -417,13 +417,22 @@ keeps its current pose while held and is carried with the two-handed grip.
 Severed corpses, creatures and living ragdolls cannot be grabbed whole; their
 loose head or limbs remain grabbable as before.
 
-The throw speed depends only on the thrower's modified Strength:
+The launch speed along the aim depends only on the thrower's modified Strength:
 
 $$v = 300 + 6 \cdot \operatorname{clamp}(\mathrm{Strength}, 0, 100)\ \text{units/s}$$
 
-Adrenaline and the item mass factors do not apply to corpses. During flight
-every body of the ragdoll is tested against static world geometry, doors and
-terrain. The impact speed is the approach velocity of the touching body from
+The corpse also receives the fixed 55 units/s lift of an ordinary item throw.
+Unlike items, a corpse keeps neither the hand and player motion nor the item
+mass factors, and a reserved adrenaline throw does not change its speed or its
+hit. During flight every body of the ragdoll is tested against static world
+geometry, doors and terrain; loose props and released equipment do not count.
+
+A corpse that first strikes a living NPC uses the ordinary thrown-object hit:
+6 to 30 health damage from its mass and speed (a corpse's mass reaches the cap
+at most throw speeds), 1.75 times that on a head hit, and a flesh impact sound.
+A head hit knocks the NPC down with up to 90% chance; other hits push the NPC
+back with the ordinary thrown-object push. The throw ends there, so the corpse
+does not break apart on a wall afterwards. The impact speed is the approach velocity of the touching body from
 the previous physics step, projected on the surface normal:
 $v_n = \max(0, -\vec v \cdot \hat n)$. When $v_n \ge 600$ units/s, the corpse
 loses all four limbs through the existing limb-severing path, sprays blood at
