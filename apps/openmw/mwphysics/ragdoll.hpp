@@ -81,6 +81,9 @@ namespace MWPhysics
             std::size_t& part, osg::Vec3f& point) const;
         bool isDetachedHeadPart(std::size_t part) const;
         static constexpr unsigned HeadFragment = 16;
+        // The whole intact corpse, held and thrown as one rigid pose.
+        static constexpr unsigned WholeBodyFragment = 32;
+        bool isIntact() const { return !mCreature && !mHeadDetached && !mTorsoDetached && !mSeveredLimbsMask; }
         unsigned detachedFragment(const btCollisionObject* body) const;
         std::vector<btRigidBody*> detachedBodies(unsigned fragment) const;
         btTypedConstraint* detachedJoint(unsigned fragment) const;

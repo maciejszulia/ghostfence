@@ -37,6 +37,7 @@ namespace Settings
             makeClampSanitizerInt(0, 100) };
         SettingValue<bool> mBrutalDynamicProps{ mIndex, "Game", "brutal dynamic props" };
         SettingValue<bool> mBrutalObjectGrab{ mIndex, "Game", "brutal object grab" };
+        SettingValue<bool> mBrutalCorpseThrow{ mIndex, "Game", "brutal corpse throw" };
         SettingValue<bool> mBrutalEquipmentPhysics{ mIndex, "Game", "brutal equipment physics" };
         SettingValue<float> mBrutalRagdollWeaponDrop{ mIndex, "Game", "brutal ragdoll weapon drop",
             makeClampSanitizerFloat(0, 1) };

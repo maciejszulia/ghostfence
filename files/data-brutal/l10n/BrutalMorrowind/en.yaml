@@ -31,6 +31,8 @@ dynamicProps: Physical projectiles and movable items
 dynamicPropsDescription: "Impacts move loose items. Arrows, bolts and thrown weapons fly on an arc and hit on contact. The player's Marksman skill scales their damage. Missiles stick in bodies, wood and wooden shields, and glance off stone and metal."
 objectGrabEnabled: Grab and throw items
 objectGrabEnabledDescription: "Pick up small world items, carry them, drop them, or throw them at enemies. In adrenaline, throws knock enemies into ragdoll."
+corpseThrowEnabled: Grab and throw bodies
+corpseThrowEnabledDescription: "Grab an intact NPC body with the grab button and throw it with attack. Strength sets the throw speed. A body that hits a wall hard enough breaks apart and leaves blood on the wall. Needs Ragdoll and Grab and throw items; breaking apart also needs Dismemberment."
 movementEnabled: Walking, running and sprinting
 movementEnabledDescription: "Dark Messiah speeds. Alt walks; sprint uses the assigned button."
 staminaEnabled: Dark Messiah stamina

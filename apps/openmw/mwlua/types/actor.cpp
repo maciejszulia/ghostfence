@@ -501,7 +501,7 @@ namespace MWLua
                 {"controlsEnabled", g.mBrutalControlsEnabled}, {"slide", g.mBrutalSlide}, {"clinch", g.mBrutalClinch}, {"fastAttacks", g.mBrutalFastAttacks},
                 {"combatSounds", g.mBrutalCombatSounds}, {"heroVoice", g.mBrutalHeroVoice}, {"bloodEffects", g.mBrutalBloodEffects},
                 {"sparkEffects", g.mBrutalSparkEffects}, {"kickAlwaysRagdoll", g.mBrutalKickAlwaysRagdoll},
-                {"objectGrab", g.mBrutalObjectGrab}
+                {"objectGrab", g.mBrutalObjectGrab}, {"corpseThrow", g.mBrutalCorpseThrow}
             };
         };
         actor["setBrutalRagdollWeaponDrop"] = [context](const SelfObject& self, float chance) {
@@ -576,6 +576,7 @@ namespace MWLua
                 g.mRagdollSelfCollision.set(on("ragdollSelfCollision"));
                 g.mBrutalDynamicProps.set(on("dynamicProps"));
                 g.mBrutalObjectGrab.set(on("objectGrab"));
+                g.mBrutalCorpseThrow.set(on("corpseThrow") && on("ragdoll") && on("objectGrab"));
                 g.mBrutalEquipmentPhysics.set(on("equipmentPhysics"));
                 g.mBrutalMeleeGeometry.set(on("meleeGeometry"));
                 g.mBrutalImpactEffects.set(on("impactEffects"));

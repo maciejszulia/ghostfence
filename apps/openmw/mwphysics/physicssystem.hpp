@@ -153,6 +153,7 @@ namespace MWPhysics
         float mass = 1.f;
         float radius = 4.f;
         bool dualGrip = false;
+        unsigned fragment = 0; // the held fragment, Ragdoll::WholeBodyFragment for a whole corpse
     };
 
     struct HeldObjectGrip
@@ -287,6 +288,8 @@ namespace MWPhysics
         MWWorld::Ptr getHeldObject() const;
         std::vector<ThrownObjectHit> takeThrownObjectHits();
         std::vector<DynamicObjectImpact> takeDynamicImpacts();
+        // A thrown whole corpse striking a static surface; speed is the component into the surface.
+        std::vector<DynamicObjectImpact> takeCorpseImpacts();
         ThrownObjectHitResult applyNpcThrownHit(const ThrownObjectHit& hit);
         void updateRotation(const MWWorld::Ptr& ptr, osg::Quat rotate);
         void updatePosition(const MWWorld::Ptr& ptr);
@@ -522,6 +525,8 @@ namespace MWPhysics
         osg::Matrixf mHeldPickupTransform;
         osg::Vec3f mHeldLastCenter, mHeldVelocity;
         bool mHeldPoseReady = false;
+
+        const Ragdoll* findHoldableCorpse(const MWWorld::Ptr& ptr) const;
 
         std::string chooseThrownReaction(const MWWorld::Ptr& ptr, const MWWorld::Ptr& attacker,
             const osg::Vec3f& hitPos, const osg::Vec3f& direction, float mass) const;

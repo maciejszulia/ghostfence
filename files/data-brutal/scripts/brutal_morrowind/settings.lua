@@ -22,6 +22,7 @@ local DEFAULTS={
     ragdollWeaponDrop=40,
     dynamicProps=true,
     objectGrabEnabled=true,
+    corpseThrowEnabled=true,
     movementEnabled=true,
     staminaEnabled=true,
     kickEnabled=true,
@@ -156,6 +157,8 @@ local function refresh()
     end
     deriveRagdoll(mode);deriveRagdoll(effective)
     if not effective.ragdollEnabled then effective.dismemberment=false end
+    -- A thrown corpse is a held ragdoll.
+    if not effective.ragdollEnabled or not effective.objectGrabEnabled then effective.corpseThrowEnabled=false end
     if not effective.ragdollEnabled or not effective.kickEnabled then effective.kickAlwaysRagdoll=false end
     -- The hero's voice is part of the Dark Messiah sounds and has its own switch.
     if not effective.combatSounds then effective.heroVoice=false end

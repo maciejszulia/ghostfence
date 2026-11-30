@@ -186,6 +186,7 @@ namespace MWWorld
         void doPhysics(float duration, osg::Timer_t frameStart, unsigned int frameNumber, osg::Stats& stats);
         ///< Run physics simulation and modify \a world accordingly.
         void processThrownObjects();
+        void gibThrownCorpse(const Ptr& corpse, const osg::Vec3f& position, const osg::Vec3f& normal);
 
         void updateNavigator();
 

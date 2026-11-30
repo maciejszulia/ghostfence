@@ -822,7 +822,7 @@ namespace MWLua
                         data["radius"] = info.radius;
                         data["mass"] = info.mass;
                         data["halfExtents"] = info.halfExtents;
-                        data["fragment"] = fragment;
+                        data["fragment"] = info.fragment; // 32 when a corpse is held whole
                     }
                     manager->sendLocalEvent(actorPtr, ok ? "BrutalObjectHeld" : "BrutalObjectHoldFailed", data);
                 });

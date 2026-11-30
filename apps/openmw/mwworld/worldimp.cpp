@@ -81,6 +81,7 @@
 #include "../mwmechanics/weapontype.hpp"
 
 #include "../mwrender/animation.hpp"
+#include "../mwrender/brutalblood.hpp"
 #include "../mwrender/camera.hpp"
 #include "../mwrender/npcanimation.hpp"
 #include "../mwrender/postprocessor.hpp"
@@ -2090,7 +2091,9 @@ namespace MWWorld
             const auto* corpse = dynamic_cast<const MWRender::NpcAnimation*>(getAnimation(ptr));
             const auto viewToWorld = osg::Matrixf::inverse(camera->getViewMatrix());
             const osg::Vec3f end = osg::Vec3f(0, 0, -sGrabReach) * viewToWorld;
-            if (!corpse || corpse->getDetachedFragmentNodes(fragment).empty()
+            if (!corpse
+                || (fragment != MWPhysics::Ragdoll::WholeBodyFragment
+                    && corpse->getDetachedFragmentNodes(fragment).empty())
                 || mPhysics->findDetachedGrabFragment(holder, eye, end) != std::make_pair(ptr, fragment))
                 return false;
         }
@@ -2154,6 +2157,29 @@ namespace MWWorld
         for (const auto& impact : mPhysics->takeDynamicImpacts())
             if (!player.isEmpty())
                 lua->dynamicObjectImpact(player, impact.item, impact.position, impact.normal, impact.speed);
+        for (const auto& impact : mPhysics->takeCorpseImpacts())
+            gibThrownCorpse(impact.item, impact.position, impact.normal);
+    }
+
+    void World::gibThrownCorpse(const Ptr& corpse, const osg::Vec3f& position, const osg::Vec3f& normal)
+    {
+        if (!Settings::game().mBrutalEnabled || !Settings::game().mBrutalCorpseThrow || corpse.isEmpty()
+            || !corpse.isInCell() || !corpse.getRefData().isEnabled())
+            return;
+        // ponytail: gibbing severs all four limbs, the one multi-piece cut that the corpse save state restores.
+        // Head and waist cuts are exclusive with limb cuts in combat_effects.lua; combine them there first.
+        constexpr unsigned allLimbs = 15u;
+        if (!startNpcLimbSevering(corpse, allLimbs, osg::Vec3f(), normal * 250.f, {}))
+            return;
+        if (Settings::game().mBrutalBloodEffects)
+            spawnBrutalImpact("blood", position + normal * 4.f, normal, 3.f, true);
+        if (auto* blood = MWRender::BrutalBlood::get())
+        {
+            const float health = corpse.getClass().getCreatureStats(corpse).getHealth().getBase();
+            // Spray from just off the surface back into it, leaving splatters on the struck wall.
+            blood->hit(corpse, getPlayerPtr(), position + normal * 12.f, -normal, MWRender::BrutalBlood::Impact::Chop,
+                true, true, health);
+        }
     }
 
     void World::syncDynamicObject(const Ptr& ptr, const osg::Vec3f& position, const osg::Quat& rotation,
@@ -2493,7 +2519,9 @@ namespace MWWorld
         auto* node = item.getRefData().getBaseNode();
         const unsigned fragment = mPhysics->getHeldFragment();
         auto* corpse = fragment ? dynamic_cast<MWRender::NpcAnimation*>(getAnimation(item)) : nullptr;
-        const auto nodes = fragment
+        // A whole corpse stays in the world scene; only small props and fragments move to the view model.
+        const bool wholeBody = fragment == MWPhysics::Ragdoll::WholeBodyFragment;
+        const auto nodes = fragment && !wholeBody
             ? (corpse ? corpse->getDetachedFragmentNodes(fragment) : std::vector<osg::Node*>())
             : std::vector<osg::Node*>{ node };
         if (!node || !item.getRefData().isEnabled() || !item.isInCell() || !player.isInCell()
@@ -2526,9 +2554,10 @@ namespace MWWorld
                     mRendering->moveObject(item, position);
                     mRendering->rotateObject(item, rotation);
                 }
-                if (lifted && (mHeldVisuals.size() != nodes.size()
-                    || !std::equal(nodes.begin(), nodes.end(), mHeldVisuals.begin(),
-                        [](auto* current, const auto& tracked) { return current == tracked.first.get(); })))
+                if (lifted && !wholeBody
+                    && (mHeldVisuals.size() != nodes.size()
+                        || !std::equal(nodes.begin(), nodes.end(), mHeldVisuals.begin(),
+                            [](auto* current, const auto& tracked) { return current == tracked.first.get(); })))
                 {
                     clearHeldVisual();
                     mHeldVisualCull = animation->makeHeldObjectCullCallback();

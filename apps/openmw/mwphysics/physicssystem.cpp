@@ -65,6 +65,7 @@
 #include "../mwworld/class.hpp"
 
 #include "actor.hpp"
+#include "corpsethrow.hpp"
 #include "creaturerig.hpp"
 #include "ragdoll.hpp"
 #include <components/esm3/loadcrea.hpp>
@@ -1929,6 +1930,11 @@ namespace MWPhysics
 
     bool PhysicsSystem::canHoldObject(const MWWorld::ConstPtr& ptr) const
     {
+        if (!ptr.isEmpty() && ptr.getClass().isActor())
+        {
+            const auto found = mRagdolls.find(ptr.mRef);
+            return found != mRagdolls.end() && findHoldableCorpse(found->second->getPtr());
+        }
         if (ptr.isEmpty() || !ptr.isInCell() || !ptr.getRefData().isEnabled() || ptr.getClass().isActor())
             return false;
         const unsigned int type = ptr.getType();
@@ -1954,6 +1960,16 @@ namespace MWPhysics
             radius = bb.radius() * std::max(0.1f, ptr.getCellRef().getScale());
         }
         return std::isfinite(radius) && radius <= 55.f;
+    }
+
+    const Ragdoll* PhysicsSystem::findHoldableCorpse(const MWWorld::Ptr& ptr) const
+    {
+        if (!Settings::game().mBrutalObjectGrab || !Settings::game().mBrutalCorpseThrow || ptr.isEmpty()
+            || ptr.getType() != ESM::REC_NPC_ || !ptr.isInCell() || !ptr.getRefData().isEnabled()
+            || !ptr.getClass().getCreatureStats(ptr).isDead() || mPushRagdolls.contains(ptr.mRef))
+            return nullptr;
+        const auto found = mRagdolls.find(ptr.mRef);
+        return found != mRagdolls.end() && found->second->isIntact() ? found->second.get() : nullptr;
     }
 
     std::pair<MWWorld::Ptr, unsigned> PhysicsSystem::findDetachedGrabFragment(
@@ -1994,6 +2010,17 @@ namespace MWPhysics
                         && ptr.getCell()->getCell()->getWorldSpace() == player.getCell()->getCell()->getWorldSpace())
                         return { ptr, fragment };
                 }
+            for (const auto& [ref, ragdoll] : mRagdolls)
+            {
+                const auto& bodies = ragdoll->getCollisionBodies();
+                if (std::find(bodies.begin(), bodies.end(), ray.m_collisionObject) == bodies.end())
+                    continue;
+                const auto ptr = ragdoll->getPtr();
+                if (findHoldableCorpse(ptr)
+                    && ptr.getCell()->getCell()->getWorldSpace() == player.getCell()->getCell()->getWorldSpace())
+                    return { ptr, Ragdoll::WholeBodyFragment };
+                return {};
+            }
             return {};
         };
         const auto central = cast(to);
@@ -2034,15 +2061,24 @@ namespace MWPhysics
             return false;
         const Actor* holderActor = getActor(holder);
         const btCollisionObject* owner = holderActor ? holderActor->getCollisionObject() : nullptr;
+        if (!fragment || fragment == Ragdoll::WholeBodyFragment)
+        {
+            if (findHoldableCorpse(ptr))
+                fragment = Ragdoll::WholeBodyFragment;
+            else if (fragment)
+                return false;
+        }
         if (fragment)
         {
             const auto found = mRagdolls.find(ptr.mRef);
             if (found == mRagdolls.end())
                 return false;
             const auto& ragdoll = *found->second;
+            const bool wholeBody = fragment == Ragdoll::WholeBodyFragment;
             osg::Vec3f lo, hi;
             const float mass = mTaskScheduler->holdDetachedFragment(
-                ragdoll.detachedBodies(fragment), ragdoll.detachedJoint(fragment), owner, lo, hi, mHeldPickupTransform);
+                wholeBody ? ragdoll.getCollisionBodies() : ragdoll.detachedBodies(fragment),
+                wholeBody ? nullptr : ragdoll.detachedJoint(fragment), owner, lo, hi, mHeldPickupTransform);
             if (mass <= 0.f)
                 return false;
             mHeldObject = ptr;
@@ -2054,7 +2090,18 @@ namespace MWPhysics
             auto& grip = mHeldGrip;
             grip.center = grip.contact = (lo + hi) * .5f;
             grip.half = (hi - lo) * .5f;
-            if (fragment == Ragdoll::HeadFragment)
+            if (wholeBody)
+            {
+                // ponytail: the corpse keeps its current pose as one rigid body held in both hands
+                // across its torso; a carry or drag animation and limb sway need a dedicated grip.
+                std::array<int, 3> axes{ 0, 1, 2 };
+                std::sort(axes.begin(), axes.end(), [&](int a, int b) { return grip.half[a] < grip.half[b]; });
+                grip.dual = true;
+                grip.depthAxis = axes[0];
+                grip.lengthAxis = axes[1];
+                grip.span = std::min(grip.half[grip.lengthAxis], 18.f);
+            }
+            else if (fragment == Ragdoll::HeadFragment)
             {
                 // The capsule only defines the neck axis. Use the rendered
                 // head bone to find the face and crown in that capsule's frame.
@@ -2079,7 +2126,10 @@ namespace MWPhysics
                 grip.thickness = (fragment & 3u) ? 5.f : 4.5f;
             }
             if (info)
+            {
                 *info = { grip.half, mass, grip.half.length(), grip.dual };
+                info->fragment = fragment;
+            }
             return true;
         }
         if (!canHoldObject(ptr))
@@ -2325,6 +2375,7 @@ namespace MWPhysics
             aim = osg::Vec3f(0, 1, 0);
         osg::Vec3f vel, ang;
         bool thrown = false;
+        const bool corpse = mHeldFragment == Ragdoll::WholeBodyFragment;
         if (throwSpeed <= 0.f)
         {
             vel = aim * 30.f + osg::Vec3f(0, 0, -15.f);
@@ -2339,7 +2390,14 @@ namespace MWPhysics
             osg::Vec3f launchDir = aimPoint - curCenter;
             if ((aimPoint - eyePos).length() < 35.f || launchDir.normalize() < 1e-3f)
                 launchDir = aim;
-            if (adrenaline)
+            if (corpse)
+            {
+                const float strength = holder.isEmpty()
+                    ? 0.f
+                    : holder.getClass().getCreatureStats(holder).getAttribute(ESM::Attribute::Strength).getModified();
+                vel = CorpseThrow::launchVelocity(launchDir, strength);
+            }
+            else if (adrenaline)
             {
                 const float massFactor = std::clamp(1.18f - std::log10(std::max(1.f, mass)) * .12f, .88f, 1.15f);
                 const float speed = std::clamp(throwSpeed * 1.45f * massFactor, 1250.f, 1750.f);
@@ -2352,16 +2410,23 @@ namespace MWPhysics
                 vel = launchDir * speed + osg::Vec3f(0, 0, 55.f);
             }
             // Keep the aimed flight predictable while transferring the actual hand motion.
-            const float along = mHeldVelocity * launchDir;
-            vel += launchDir * std::clamp(along * .35f, -110.f, 150.f)
-                + (mHeldVelocity - launchDir * along) * .10f;
+            if (!corpse)
+            {
+                const float along = mHeldVelocity * launchDir;
+                vel += launchDir * std::clamp(along * .35f, -110.f, 150.f)
+                    + (mHeldVelocity - launchDir * along) * .10f;
+            }
             osg::Vec3f right = launchDir ^ osg::Vec3f(0, 0, 1);
             if (right.normalize() < 1e-4f)
                 right = osg::Vec3f(1, 0, 0);
             ang = right * 8.f + launchDir * 3.f + osg::Vec3f(0, 0, -2.f);
+            if (corpse)
+                ang *= .25f; // A whole body tumbles slowly instead of spinning like a prop.
             thrown = true;
         }
-        const bool released = mTaskScheduler->releaseHeldObject(owner, vel, ang, thrown, adrenaline, mass);
+        // A corpse never takes the adrenaline throw path, including its hit reaction.
+        const bool released
+            = mTaskScheduler->releaseHeldObject(owner, vel, ang, thrown, adrenaline && !corpse, mass, corpse);
         mHeldObject = MWWorld::Ptr();
         mHeldFragment = 0;
         return released;
@@ -2392,7 +2457,9 @@ namespace MWPhysics
                 { hit.item = obj->getPtr(); break; }
             if (hit.item.isEmpty())
                 for (const auto& [ref, ragdoll] : mRagdolls)
-                    if (ragdoll->detachedFragment(entry.item))
+                    if (ragdoll->detachedFragment(entry.item)
+                        || (!ragdoll->getCollisionBodies().empty()
+                            && ragdoll->getCollisionBodies().front() == entry.item && ragdoll->isIntact()))
                     { hit.item = ragdoll->getPtr(); break; }
             for (const auto& [ref, actor] : mActors)
             {
@@ -2438,6 +2505,21 @@ namespace MWPhysics
             if (!itemPtr.isEmpty())
                 out.push_back(DynamicObjectImpact{ itemPtr, entry.position, entry.normal, entry.speed });
         }
+        return out;
+    }
+
+    std::vector<DynamicObjectImpact> PhysicsSystem::takeCorpseImpacts()
+    {
+        std::vector<DynamicObjectImpact> out;
+        for (const auto& entry : mTaskScheduler->takeCorpseImpacts())
+            for (const auto& [ref, ragdoll] : mRagdolls)
+            {
+                const auto& bodies = ragdoll->getCollisionBodies();
+                if (std::find(bodies.begin(), bodies.end(), entry.item) == bodies.end())
+                    continue;
+                out.push_back(DynamicObjectImpact{ ragdoll->getPtr(), entry.position, entry.normal, entry.speed });
+                break;
+            }
         return out;
     }
 
@@ -2522,7 +2604,10 @@ namespace MWPhysics
 
         const float speed = hit.velocity.length();
         const float kinetic = hit.mass * (speed / 900.f);
-        const ESM::RefId objId = hit.item.isEmpty() ? ESM::RefId() : hit.item.getCellRef().getRefId();
+        // A thrown corpse is not a weapon or item source for the hit.
+        const ESM::RefId objId = hit.item.isEmpty() || hit.item.getClass().isActor()
+            ? ESM::RefId()
+            : hit.item.getCellRef().getRefId();
 
         result.reaction = chooseThrownReaction(hit.victim, hit.attacker, hit.hitPos, horiz, hit.mass);
         result.headHit = result.reaction.find("head_") != std::string::npos;
