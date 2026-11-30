@@ -46,7 +46,9 @@ actual striking weapon's weight `W`. Its base fraction is
 `b` each; later quick strokes cost
 `min(0.045, b * min(1.6, 1 + 0.08 * max(0, n - 4)))`. Charges cost
 `min(0.045, b * (1 + 0.75 * clamp(strength, 0, 1)))`, without the quick-series
-multiplier. A full charge therefore costs up to 1.75 times the base price. A failed vanilla
+multiplier. A full charge therefore costs up to 1.75 times the base price.
+Before that 0.045 cap, the executed attack type multiplies either price: chop
+1.15, slash 1, thrust 0.85. A failed vanilla
 accuracy roll retains that performed charge for the fee while still dealing no
 hit damage.
 All these fractions use the player's base maximum fatigue; any ordinary stroke

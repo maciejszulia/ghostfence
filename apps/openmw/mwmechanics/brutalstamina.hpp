@@ -2,6 +2,7 @@
 #define OPENMW_MWMECHANICS_BRUTALSTAMINA_H
 
 #include <algorithm>
+#include <iterator>
 
 namespace MWMechanics::BrutalStamina
 {
@@ -9,6 +10,8 @@ namespace MWMechanics::BrutalStamina
     constexpr double SeriesWindow = 1.5;
     constexpr float ExhaustionReserve = .15f;
     constexpr float ExhaustedDamageMultiplier = .25f;
+    // Indexed by ESM::Weapon::AttackType: an overhead chop costs most, a thrust least.
+    constexpr float AttackTypeCost[] = { 1.15f, 1.f, .85f };
 
     // Runtime only: an interrupted action or a saved game never owns an attack queue.
     struct State
@@ -59,7 +62,8 @@ namespace MWMechanics::BrutalStamina
         return std::clamp(.05f * (state.mBlockedFastSeries - 1), .05f, .25f);
     }
 
-    inline float ordinarySwingFraction(State& state, float weight, bool fast, float strength, double now)
+    inline float ordinarySwingFraction(
+        State& state, float weight, bool fast, float strength, double now, int attackType)
     {
         if (now - std::max(state.mLastSwingAt, state.mLastMeleeAt) > SeriesWindow)
             state.mFastSeries = 0;
@@ -75,6 +79,9 @@ namespace MWMechanics::BrutalStamina
         }
         else
             multiplier = 1.f + .75f * std::clamp(strength, 0.f, 1.f);
+        // A bare "hit" key outside attack1-3 groups reports no type (-1); price it as a slash.
+        if (attackType >= 0 && attackType < static_cast<int>(std::size(AttackTypeCost)))
+            multiplier *= AttackTypeCost[attackType];
         // Includes charges: any ordinary swing stays below the cheapest 5% guard contact.
         return std::min(.045f, base * multiplier);
     }

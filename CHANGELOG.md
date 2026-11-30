@@ -9,6 +9,7 @@ Brutal Morrowind 0.3.4
     Combat animations and first-person view: Sprint and falling attacks follow Dark Messiah's charged-attack controls. Spear and halberd sprint attacks preserve momentum.
     Combat animations and first-person view: Fixed kicks: lethal hits immediately carry the kick's momentum into ragdoll without slow motion, and close-range archer kicks require contact.
     Balance: Melee attacks now spend fatigue based on weapon weight and charge. Repeated quick attacks gradually cost more, especially into an active block.
+    Balance: Melee swing fatigue also depends on attack type: chops cost 15% more and thrusts 15% less than slashes, within the 4.5% cap.
     Balance: Fatigue does not regenerate during attacks or held charges. Exhausted attacks are weaker, cannot stagger and do not drain the defender's fatigue on block.
     Balance: Melee NPCs pursue retreating or circling targets more effectively and flank more smoothly.
     Balance: NPC blocks cost 15% less fatigue. NPCs counter exhausted players and resist light-attack stun locks.

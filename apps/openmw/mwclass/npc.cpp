@@ -661,7 +661,7 @@ namespace MWClass
                 brutalToken, brutalPowered, brutalSuccessful, brutalBlocked, damage, attackStrength, hitPosition);
         } };
         if (!followThroughWeapon)
-            MWMechanics::applyFatigueLoss(ptr, weapon, attackStrength);
+            MWMechanics::applyFatigueLoss(ptr, weapon, attackStrength, true, type);
 
         if (victim.isEmpty() || MWMechanics::isBrutalClinchProtected(victim))
             return;
