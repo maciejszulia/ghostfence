@@ -1,153 +1,218 @@
-# Brutal Morrowind
+# Ghostfence
 
-Brutal Morrowind is Morrowind with the combat of Dark Messiah of Might and Magic: kicks,
-directional and charged attacks, parries, sliding, adrenaline finishers, ragdolls and dismemberment,
-with Dark Messiah's own first-person animations. It is a fork of [OpenMW](https://openmw.org) 0.51.0.
+Ghostfence is a fork of [Brutal Morrowind](https://github.com/incident201/brutal-morrowind) that adds a
+living world in the style of S.T.A.L.K.E.R.'s A-Life and blight emissions around Red Mountain. It is built on
+the [OpenMW](https://openmw.org) engine (C++ and Lua).
 
-No game files are included. Brutal Morrowind uses the games you own.
+The name comes from the game: the Ghostfence is the wall that surrounds Red Mountain in Morrowind. In this
+fork, the land behind the wall is a zone with blight emissions, like the Zone in S.T.A.L.K.E.R.
+
+| Ghostgate, the gate in the Ghostfence | Behind the wall: Red Mountain in Blight weather |
+|---|---|
+| ![Ghostgate](docs/fork/img/screen-ghostgate.jpg) | ![Red Mountain in blight weather](docs/fork/img/screen-red-mountain-blight.jpg) |
+
+Brutal Morrowind, by [incident201](https://github.com/incident201), is Morrowind with the combat of Dark
+Messiah of Might and Magic: kicks, directional and charged attacks, parries, sliding, adrenaline finishers,
+ragdolls and dismemberment, with Dark Messiah's own first-person animations. It is a fork of OpenMW 0.51.0.
+Ghostfence keeps all of it. No game files are included: the game uses the copies of Morrowind and Dark
+Messiah that you own.
+
+![Balmora and the Odai river, Brutal Morrowind 0.3.3 engine](docs/fork/img/screen-balmora.jpg)
+
+## What Ghostfence adds
+
+Ghostfence tracks the upstream `main` branch (Brutal Morrowind 0.3.4 in `CHANGELOG.md`) and adds work on
+separate branches. Each branch is reviewed and then merged into Ghostfence's `main`.
+
+### Merged into `main`
+
+| Feature | Merge commit | Tests | Page |
+|---|---|---|---|
+| Melee swing fatigue scaled by attack type (upstream issue [#17](https://github.com/incident201/brutal-morrowind/issues/17)) | `060aa21198` | 4 unit tests (`MWMechanicsBrutalStaminaTest.*`) | [attack fatigue](docs/fork/features/attack-fatigue.md) |
+| Grab and throw intact corpses; a hard hit on a static surface breaks them apart (upstream issue [#18](https://github.com/incident201/brutal-morrowind/issues/18)) | `d25132ffdd` | 6 unit tests (`CorpseThrow.*`) | [throwable corpses](docs/fork/features/throwable-corpses.md) |
+| A-Life (a): offline simulation core in plain Lua (55 places, 13 factions, 16 group types) | `f20e2c661d` | 13 of 13 host tests pass (`luajit`) | [A-Life](docs/fork/alife.md) |
+| A-Life (c): Red Mountain emission with the modes `dream` (default), `lethal` and `mild` | `596aea3053` | 21 of 21 host tests pass (`luajit`) | [A-Life](docs/fork/alife.md) |
+| A-Life (d): "Outlander's Ledger" window (key L) and the "Red Mountain sign" HUD for the emission | `6992515706` | 14 of 14 host tests pass (`luajit`) | [A-Life](docs/fork/alife.md) |
+| A-Life (b): online bridge: groups near the player become real actors and go back offline | `d0722f8da9` | in-game test suite `scripts/data/alife_game_tests` (not run here); 2 more core tests (15 of 15) | [A-Life](docs/fork/alife.md) |
+| Movers: routes generated from `Morrowind.esm` (22 sea, 1 Odai river, 8 Vivec gondola, 16 silt strider and 16 caravan routes) and a pure Lua mover core | `53f944566b` | 9 of 9 host tests pass (`luajit`) | |
+| Boats on sea lanes and on the Odai river, gondolas in the Vivec canals | `c01835f333` | 12 of 12 host tests pass (`luajit`) | |
+| Two hands as in Skyrim (F left hand, R and attack right hand, X sheathes both) and the Twin-Hand Wheel on Q | `88c2e5549f` | 22 of 22 host tests pass (`luajit`) | |
+
+None of the merged features has been playtested in the game yet.
+
+### In progress
+
+| Feature | Branch | State (2026-11-30, 22:55) | Page |
+|---|---|---|---|
+| Test rooms | `feat/test-rooms` | Started; no commit yet | |
+| The player stays crouched after a slide ends | `fix/slide-crouch-exit` | No commit yet | [slide crouch fix](docs/fork/features/slide-crouch-fix.md) |
+
+How the A-Life modules depend on each other (all four are merged):
+
+```mermaid
+%%{init: {"flowchart": {"curve": "step"}}}%%
+flowchart LR
+    A["(a) simulation core<br/>merged"] --> B["(b) online bridge<br/>merged"]
+    C["(c) Red Mountain emission<br/>merged"] --> B
+    A --> D["(d) Ledger and HUD<br/>merged"]
+    C --> D
+```
+
+The change history, with dates and times, is in the [fork journal](docs/fork/JOURNAL.md). The full
+documentation index is in [docs/fork](docs/fork/README.md).
+
+## Results
+
+| Check | Result | Source |
+|---|---|---|
+| Lua host tests: `luajit scripts/data/<suite>/run.lua` | `alife_tests` 15 of 15, `alife_ui_tests` 14 of 14, `emission_tests` 21 of 21, `hands_tests` 22 of 22, `movers_tests` 9 of 9, `movers_boats_tests` 12 of 12 | `main` at `88c2e5549f`, 2026-11-30 22:5x, LuaJIT on the build host |
+| `openmw-tests` on `feat/attack-fatigue-scaling` | 500 of 500 pass | Ubuntu 24.04 container, 2026-11-30 |
+| `openmw-tests` on `feat/throwable-corpses` (before the review fixes) | 501 of 501 pass | Ubuntu 24.04 container, 2026-11-30 |
+
+![Fatigue cost of a melee swing by weapon weight](docs/fork/img/fatigue-cost-by-weight.png)
+
+## Quick start
+
+Ghostfence has no release yet. Every push to `main` builds a Linux package in GitHub Actions. To play the
+newest green build of `main` (needs the [GitHub CLI](https://cli.github.com) and a GitHub login):
+
+```sh
+run=$(gh run list -R maciejszulia/ghostfence -b main -w Build -s success -L 1 --json databaseId -q '.[0].databaseId')
+sha=$(gh run view "$run" -R maciejszulia/ghostfence --json headSha -q .headSha)
+gh run download "$run" -R maciejszulia/ghostfence -n "brutalmorrowind-linux-$sha" -D ghostfence-package
+tar -xzf ghostfence-package/*.tar.gz -C ghostfence-package
+ghostfence-package/BrutalMorrowind-*-Linux-64Bit/brutalmorrowind-launcher
+```
+
+After the branch `feat/ghostfence-brand` is merged, the artifact is `ghostfence-linux-<sha>` and the
+package folder is `Ghostfence-0.1.0-Linux-64Bit`.
+
+In the launcher, choose your Morrowind folder, then your Dark Messiah folder, then press Play and choose
+**Import and play**. The first import takes about a minute. Ghostfence shares its settings, saves and the
+Dark Messiah import with Brutal Morrowind (see Requirements).
+
+The upstream Brutal Morrowind release, without the Ghostfence features, is on the
+[upstream Releases page](https://github.com/incident201/brutal-morrowind/releases).
+
+### Build in Docker
+
+The same container as the CI build (Docker or Podman):
+
+```sh
+git clone https://github.com/maciejszulia/ghostfence.git
+cd ghostfence
+docker build -t brutal-linux -f CI/brutal/linux.Containerfile CI/brutal
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src brutal-linux \
+    bash CI/brutal/build-linux.sh /src/build-linux /src/dist
+```
+
+The package is written to `dist/`. The [build page](docs/fork/building.md) describes the faster
+development build with unit tests.
+
+### Tests
+
+The Lua modules of Ghostfence run their tests on the host with LuaJIT, without the game:
+
+```sh
+for t in scripts/data/*_tests/run.lua; do luajit "$t" || echo "FAILED: $t"; done
+```
+
+The engine unit tests (`openmw-tests`) run in the development build, see the [build page](docs/fork/building.md).
+
+### Goal: a standalone Linux package
+
+Ghostfence aims to ship one self-contained Linux package, like the upstream releases. The workflow
+`.github/workflows/push.yml` runs on every push and calls `.github/workflows/linux.yml`, which builds the
+package in the Debian 13 container, starts it in Ubuntu 24.04 and Fedora 45 runtime containers, and stores
+`dist/*.tar.gz` as a build artifact. No Ghostfence release has been published yet. The plan to show the
+Ghostfence name in the package and the game window, while internal names stay as in Brutal Morrowind, is in
+[REFACTOR_TO_GHOSTFENCE.md](docs/fork/REFACTOR_TO_GHOSTFENCE.md).
 
 ## Requirements
 
 * Morrowind.
-* Dark Messiah of Might and Magic, for its animations, sounds and effects. Without it the game runs
-  with Morrowind's animations and the features that need Dark Messiah's are turned off.
-* Linux: Debian 13, Ubuntu 24.04 with updates, Fedora 45 or a newer distribution,
-  x86-64 (glibc 2.38+, GCC 14-compatible C++ runtime and desktop OpenGL libraries).
+* Dark Messiah of Might and Magic, for its animations, sounds and effects. Without it the game runs with
+  Morrowind's animations, and the features that need Dark Messiah's animations are turned off.
+* Linux: Debian 13, Ubuntu 24.04 with updates, Fedora 45 or newer, x86-64.
 * Windows: Windows 10 or newer, 64-bit.
 
-## Installation
+Settings, saves and the imported data are kept apart from OpenMW's: in `~/.config/brutalmorrowind` and
+`~/.local/share/brutalmorrowind` on Linux, in `Documents\My Games\Brutal Morrowind` on Windows.
 
-Download the package for your system from the Releases page.
+## Controls
 
-* Linux: unpack `BrutalMorrowind-<version>-Linux-64Bit.tar.gz` anywhere and run
-  `brutalmorrowind-launcher` in the unpacked folder.
-* Windows: run `BrutalMorrowind-<version>-Windows-x64.exe` and start Brutal Morrowind from the
-  Start menu.
+Brutal Morrowind adds these bindings on top of the OpenMW controls. You can reassign each binding.
 
-On Steam Deck, add the launcher as a non-Steam game and select Steam Linux
-Runtime 4.0 as its compatibility tool. The Linux package requires a newer glibc
-than the scout, soldier and sniper containers provide. Keep the whole unpacked
-folder together; Qt and Boost are bundled.
+| Action | Default | Where to change | Source |
+|---|---|---|---|
+| Kick | V | Options > Scripts > Brutal Morrowind | `files/data-brutal/scripts/brutal_morrowind/input_bindings.lua:30` |
+| Grab, carry and drop an item or an intact corpse | G | Options > Scripts > Brutal Morrowind | `input_bindings.lua:31` |
+| Sprint | Left Shift | Options > Scripts > Brutal Morrowind | `input_bindings.lua:32` |
+| Throw the held item or corpse | Use (left mouse button) | Options > Controls | `files/data-brutal/scripts/brutal_morrowind/object_grab.lua:281` |
+| Slide | Sneak while sprinting | Options > Controls (Sneak) | `files/data-brutal/scripts/brutal_morrowind/slide.lua:1` |
+| Left hand action / right hand action | F / R and attack | Options > Scripts > Brutal Morrowind > Two hands | commit `0f20116245` |
+| Sheathe both hands | X | Options > Scripts > Brutal Morrowind > Two hands | commit `0f20116245` |
+| Twin-Hand Wheel (assign items and spells to each hand) | Q | Options > Scripts > Brutal Morrowind > Two hands | commit `0f20116245` |
+| AutoMove (moved from Q) | Z | Options > Controls | commit `24b4d4093c` |
+| Open the Outlander's Ledger (A-Life window) | L | Options > Scripts > Brutal Morrowind > A-Life UI | `files/data-brutal/scripts/brutal_morrowind/alife_ui/bindings.lua:19` |
 
-## First run
+Each Brutal Morrowind feature has its own switch in **Options > Scripts > Brutal Morrowind**. With every
+switch off, the game plays like OpenMW.
 
-1. The launcher opens the installation wizard. Choose your Morrowind folder.
-2. Open the Dark Messiah page. If the launcher doesn't find your Steam installation, choose
-   the game folder or the parent folder containing a single installation.
-   Steam VPK archives, older GCF archives (including those inside `mm/`) and an already
-   extracted `mm/` folder are supported. Loose resources override the same files in archives.
-   VPK directory archives may have any name ending in `_dir.vpk`.
-3. Press Play and choose **Import and play**. The launcher builds the import from your installed
-   games on first use or when the build requires a newer recipe. Allow about a minute.
+## How it works
 
-Run `brutalmorrowind-import --recipe` from the package directory to see its recipe number
-(`./brutalmorrowind-import` on Linux, `brutalmorrowind-import.exe` on Windows). See the
-[changelog](CHANGELOG.md) for the import changes in each release.
+The combat runs in the engine (C++) and in bundled Lua scripts. The launcher imports Dark Messiah's
+animations and sounds from your copy of the game. The [architecture page](docs/fork/architecture.md) lists
+the files and classes with line numbers.
 
-Settings, saves and the imported data are kept apart from OpenMW's: in `~/.config/brutalmorrowind`
-and `~/.local/share/brutalmorrowind` on Linux, in `Documents\My Games\Brutal Morrowind` on Windows.
-
-## FAQ
-
-### 1. Is this vibe-coded AI slop?
-
-This mod was created with extensive use of AI. You can call it whatever you like if it amuses you.
-
-It's just a small personal project, and I use the tools that I like and find suitable. I'm not trying to deceive anyone or convince anyone to use them.
-
-So if you hate AI or believe that using AI during mod development is unacceptable, please just ignore this project.
-
-### 2. How does it work? Is it one of those AI merge/passthrough mods where you run two games simultaneously?
-
-This is a modified version of the open-source OpenMW engine that uses animations imported from Dark Messiah of Might and Magic. No passthrough.
-
-It runs just like the normal OpenMW engine. Dark Messiah files are only used as a source of animations and resources.
-
-### 3. Do I really need to have my own copy of Dark Messiah? Why?
-
-You need your own installed copy of the game. Animations and resources from Dark Messiah are not included in this repository for obvious legal reasons.
-
-The launcher imports the resources from your game files when you choose **Import and play**.
-
-### 4. Why do you need these engine modifications? Wasn't Lua scripting enough?
-
-This is a conscious choice. OpenMW's Lua scripting capabilities give you a lot of possibilities, but they were not enough to implement everything planned (e.g. procedural dismemberment) for this mod.
-
-If you think this is the wrong way to do it, feel free to create your own version in whatever way you like.
-
-### 5. Are you planning an MWSE version?
-
-Only OpenMW is supported.
-
-MWSE is great, but it does not provide access to the proprietary Gamebryo engine itself. I chose OpenMW because it's open-source and can be modified directly.
-
-### 6. Can you play through the entire game like in normal Morrowind, or is this just a staged demo?
-
-Yes you can. The full Morrowind game is still here. You can start a new game, create a new character, and play normally.
-
-Apart from the combat modifications, it's just OpenMW.
-
-### 7. What about balance? Doesn't this mod just make your character OP? How does it integrate with Morrowind's RPG mechanics?
-
-This mod definitely breaks the game's balance and makes your character OP.
-
-In the current alpha release, I focused mostly on importing and integrating Dark Messiah's animations and physics. Balance is something to work on in future iterations. It's not there yet.
-
-If you care about natural character progression and balance, it's better to use other combat mods for now.
-
-### 8. I've never played Morrowind before and want to play it for the first time with this mod. Is that a good idea?
-
-I would definitely not recommend that.
-
-This is not some lore-friendly, perfectly balanced mod. Morrowind's RPG system was not designed for this kind of action-style combat. In its current state, this mod will break the game's balance.
-
-Keep that in mind.
-
-### 9. Is the magic system also changed? Do you have any plans for magic?
-
-The combat changes cover melee weapons, bows, and thrown weapons. Two-handed swords,
-battle axes, warhammers, spears, and halberds have their own adapted first-person animations.
-
-### 10. I only want ragdoll physics / FPV / (something else) from the mod, but I don't want the other features. Is that possible?
-
-Yes. In the **Scripts → Brutal Morrowind** section of the game settings, you can enable or disable mod features independently.
-
-Basically, with all features disabled, you can get just the normal vanilla openmw experience.
-
-### 11. Is Brutal Morrowind compatible with X mod?
-
-It depends. Brutal Morrowind is just regular OpenMW with some changes.
-
-So content and graphics mods that are compatible with the original OpenMW should work just fine. However, if a mod changes game physics, animations, camera, combat, or controls, there is a risk of conflicts.
-
-You'll have to check compatibility yourself.
-
-## Building from source
-
-Linux, in the same container as the release build (Docker or Podman):
-
-```sh
-docker build -t brutal-linux -f CI/brutal/linux.Containerfile CI/brutal
-docker run --rm -v "$PWD:/src" -w /src brutal-linux bash CI/brutal/build-linux.sh /src/build-linux /src/dist
+```mermaid
+%%{init: {"flowchart": {"curve": "step"}}}%%
+flowchart LR
+    DM["Your Dark Messiah install"] --> IMP["Importer<br/>tools/dm-import"]
+    IMP --> ASSETS["Imported animations,<br/>sounds and effects"]
+    ASSETS --> ENGINE["OpenMW engine with Brutal changes<br/>apps/openmw"]
+    MW["Your Morrowind install"] --> ENGINE
+    ENGINE --> LUA["Brutal Lua scripts<br/>files/data-brutal"]
+    LUA --> ENGINE
 ```
 
-The package is written to `dist/`.
+## Limits
 
-Windows: the installer is built by `.github/workflows/windows.yml`.
+* Balance: the upstream author states that the alpha release makes the player character very strong.
+  Morrowind's role-playing rules were not designed for action combat.
+* Ghostfence's features are tested with unit tests only. Nobody has playtested them in the game yet.
+* Magic is unchanged. The combat changes cover melee weapons, bows and thrown weapons.
+* Mods that change physics, animations, camera, combat or controls can conflict with Brutal Morrowind.
+* The upstream FAQ answers more questions: see the
+  [upstream README](https://github.com/incident201/brutal-morrowind#faq).
 
-Any other build follows the [OpenMW build instructions](https://wiki.openmw.org/index.php?title=Development_Environment_Setup).
-The Dark Messiah importer also needs its Python runtime:
+## Roadmap
 
-```sh
-python3 tools/dm-import/package_python.py <dir>
-cmake -DBRUTAL_PYTHON_RUNTIME=<dir> ...
-```
+Order of work:
 
-## Credits and license
+1. Playtest the merged features in the game; test rooms for checking features (branch `feat/test-rooms`).
+2. Caravans that travel the roads and silt striders that walk, with passengers: the routes exist in the
+   mover core; the moving actors do not exist yet.
+3. Plans, not started:
+   * Magic in the style of Skyrim, beyond the spell in one hand that the two-hand controls already allow.
+   * Stealth based on light and noise, in the style of Thief, and environmental kills in the style of
+     Dark Messiah (spikes, ropes, icy floors).
+   * Melee animations from other games that the importer can read, after an importer test.
 
-Brutal Morrowind is licensed under the GNU General Public License version 3 (see `LICENSE`).
-It is built on OpenMW (see `AUTHORS.md`) and uses code and libraries from the projects listed in
-`CREDITS.md`. It was developed with the help of AI.
+### TODO
 
-Morrowind is a trademark of Bethesda Softworks. Dark Messiah of Might and Magic is a trademark of
-Ubisoft. Brutal Morrowind is not affiliated with either.
+* Evaluate a migration of the Ghostfence code to Rust or to [Goose](https://aardappel.github.io/goose/).
+
+## Authors and license
+
+* Brutal Morrowind: [incident201](https://github.com/incident201) and contributors, see the
+  [original project](https://github.com/incident201/brutal-morrowind).
+* OpenMW: the OpenMW team, see [AUTHORS.md](AUTHORS.md).
+* Third-party code and libraries: see [CREDITS.md](CREDITS.md).
+* Ghostfence changes: Maciej Szulia.
+
+Ghostfence, like Brutal Morrowind and OpenMW, is licensed under the GNU General Public License version 3,
+see [LICENSE](LICENSE).
+
+Morrowind is a trademark of Bethesda Softworks. Dark Messiah of Might and Magic is a trademark of Ubisoft.
+Brutal Morrowind is not affiliated with either.
