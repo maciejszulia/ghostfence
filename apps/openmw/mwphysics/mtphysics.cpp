@@ -41,10 +41,11 @@
 
 #include "actor.hpp"
 #include "contacttestwrapper.h"
+#include "corpsethrow.hpp"
 #include "movementsolver.hpp"
-#include "playerkinetics.hpp"
 #include "object.hpp"
 #include "physicssystem.hpp"
+#include "playerkinetics.hpp"
 #include "projectile.hpp"
 
 namespace MWPhysics
@@ -997,6 +998,37 @@ namespace MWPhysics
                 ragdoll ? sRagdollMask : sGrabHeldMask);
         }
 
+        struct CorpseSurfaceContactCallback final : btCollisionWorld::ContactResultCallback
+        {
+            const btCollisionObject* mSelf;
+            bool mHit = false;
+            btVector3 mPoint{ 0, 0, 0 };
+            btVector3 mNormal{ 0, 0, 1 }; // from the surface towards the corpse
+            btScalar mBestDistance = BT_LARGE_FLOAT;
+
+            explicit CorpseSurfaceContactCallback(const btCollisionObject* self)
+                : mSelf(self)
+            {
+                m_collisionFilterGroup = CollisionType_Dynamic;
+                m_collisionFilterMask = CollisionType_World | CollisionType_Door | CollisionType_HeightMap;
+            }
+
+            btScalar addSingleResult(btManifoldPoint& cp, const btCollisionObjectWrapper* colObj0Wrap, int, int,
+                const btCollisionObjectWrapper*, int, int) override
+            {
+                // The solver may already have pushed the body back to the contact margin; the impact speed
+                // projection rejects bodies that merely slide along a nearby surface.
+                if (cp.getDistance() > 1.f || cp.getDistance() >= mBestDistance)
+                    return 1.f;
+                const bool selfIs0 = colObj0Wrap->getCollisionObject() == mSelf;
+                mBestDistance = cp.getDistance();
+                mHit = true;
+                mPoint = selfIs0 ? cp.getPositionWorldOnB() : cp.getPositionWorldOnA();
+                mNormal = selfIs0 ? cp.m_normalWorldOnB : -cp.m_normalWorldOnB;
+                return 1.f;
+            }
+        };
+
         struct FlyingActorContactCallback final : btCollisionWorld::ContactResultCallback
         {
             const btCollisionObject* mSelf;
@@ -1233,7 +1265,7 @@ namespace MWPhysics
     }
 
     bool PhysicsTaskScheduler::releaseHeldObject(const btCollisionObject* owner, const osg::Vec3f& linearVelocity,
-        const osg::Vec3f& angularVelocity, bool thrown, bool adrenaline, float mass)
+        const osg::Vec3f& angularVelocity, bool thrown, bool adrenaline, float mass, bool corpse)
     {
         MaybeExclusiveLock lock(mCollisionWorldMutex, mLockingPolicy);
         auto* world = static_cast<btDiscreteDynamicsWorld*>(mCollisionWorld);
@@ -1277,6 +1309,12 @@ namespace MWPhysics
                 flying.secondBody = held.fragment[1].body;
                 flying.secondPrevOrigin = flying.secondBody->getWorldTransform().getOrigin();
             }
+            if (corpse)
+                for (const auto& part : held.fragment)
+                {
+                    flying.corpseBodies.push_back(part.body);
+                    flying.corpseVelocities.push_back(part.body->getLinearVelocity());
+                }
             mFlyingObjects.push_back(flying);
             mActorIgnoreTimers[body] = ActorIgnoreEntry{ 4.2f, heldOwner };
         }
@@ -1314,6 +1352,12 @@ namespace MWPhysics
         return std::exchange(mDynamicImpacts, {});
     }
 
+    std::vector<PhysicsTaskScheduler::DynamicObjectImpact> PhysicsTaskScheduler::takeCorpseImpacts()
+    {
+        std::lock_guard lock(mImpactQueueMutex);
+        return std::exchange(mCorpseImpacts, {});
+    }
+
     void PhysicsTaskScheduler::clearObjectTrackingUnsafe(btCollisionObject* collisionObject)
     {
         if (!collisionObject)
@@ -1329,7 +1373,8 @@ namespace MWPhysics
         std::erase_if(mFlyingObjects, [collisionObject](FlyingObjectState& f) {
             if (f.owner == collisionObject)
                 f.owner = nullptr;
-            return f.body == collisionObject || f.secondBody == collisionObject;
+            return f.body == collisionObject || f.secondBody == collisionObject
+                || std::find(f.corpseBodies.begin(), f.corpseBodies.end(), collisionObject) != f.corpseBodies.end();
         });
         if (auto* body = btRigidBody::upcast(collisionObject))
         {
@@ -1446,9 +1491,13 @@ namespace MWPhysics
                         it->mass, it->adrenaline });
                 }
                 btVector3 bounce = velocity * btScalar(0.02) + hitNormal * btScalar(28.f) + btVector3(0, 0, 18.f);
-                body->setLinearVelocity(bounce);
-                body->setAngularVelocity(body->getAngularVelocity() * btScalar(0.25) + btVector3(1.5f, -1.2f, 1.f));
-                if (it->secondBody)
+                // A whole corpse keeps its own ragdoll response; stopping only its root would tear the pose.
+                if (it->corpseBodies.empty())
+                {
+                    body->setLinearVelocity(bounce);
+                    body->setAngularVelocity(body->getAngularVelocity() * btScalar(0.25) + btVector3(1.5f, -1.2f, 1.f));
+                }
+                if (it->secondBody && it->corpseBodies.empty())
                 {
                     it->secondBody->setLinearVelocity(bounce);
                     it->secondBody->setAngularVelocity(body->getAngularVelocity());
@@ -1456,6 +1505,38 @@ namespace MWPhysics
                 mActorIgnoreTimers[body] = ActorIgnoreEntry{ .25f, it->owner };
                 it = mFlyingObjects.erase(it);
                 continue;
+            }
+
+            if (!it->corpseBodies.empty())
+            {
+                bool gibbed = false;
+                for (std::size_t i = 0; i < it->corpseBodies.size() && !gibbed; ++i)
+                {
+                    auto* part = it->corpseBodies[i];
+                    CorpseSurfaceContactCallback contact(part);
+                    ContactTestWrapper::contactTest(mCollisionWorld, part, contact);
+                    // The velocity after the previous step is the approach speed; the current one is already
+                    // the solver's response to this contact.
+                    const float impact = contact.mHit
+                        ? CorpseThrow::impactSpeed(
+                              Misc::Convert::toOsg(it->corpseVelocities[i]), Misc::Convert::toOsg(contact.mNormal))
+                        : 0.f;
+                    if (CorpseThrow::gibs(impact))
+                    {
+                        std::lock_guard qLock(mImpactQueueMutex);
+                        if (mCorpseImpacts.size() < 8)
+                            mCorpseImpacts.push_back(DynamicObjectImpact{ body, Misc::Convert::toOsg(contact.mPoint),
+                                Misc::Convert::toOsg(contact.mNormal), impact });
+                        gibbed = true;
+                    }
+                    it->corpseVelocities[i] = part->getLinearVelocity();
+                }
+                if (gibbed)
+                {
+                    mActorIgnoreTimers[body] = ActorIgnoreEntry{ .1f, it->owner };
+                    it = mFlyingObjects.erase(it);
+                    continue;
+                }
             }
 
             it->prevOrigin = curOrigin;

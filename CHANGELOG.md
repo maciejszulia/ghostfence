@@ -3,6 +3,7 @@ Brutal Morrowind Unreleased
 
     These engine and script fixes reuse Dark Messiah import recipe 38. Existing imports from 0.3.2 and 0.3.3 can be reused without another import.
 
+    Combat: Grab an intact NPC corpse with the grab binding and throw it with attack. Throw speed is 300 units/s plus 6 per point of Strength, up to 900 at Strength 100. A thrown corpse that strikes a wall, floor or door at 600 units/s or more into the surface loses all four limbs, sprays blood and leaves splatters on that surface. The new "Grab and throw bodies" option disables both; breaking apart also follows Dismemberment.
     Animation and AI: Keep armed melee NPC flanking steps continuous. Separate leg posing from actor turning and movement speed, ease the radial approach near attack range, and preserve the foot cycle between compatible imported walks. Blend stock turns back into combat poses and reset unkeyed root bones, preventing rapid microsteps and pose jumps. Reuse import recipe 38.
     Animation: Align an armed melee NPC's walking legs with diagonal movement during Dark Messiah combat. Flanking no longer redirects a forward-facing walk sideways without turning the legs. Use the existing side steps for wider angles; reuse import recipe 38.
     AI: Run to close the remaining melee gap against a retreating target when walking cannot do so promptly. Match the target's retreat speed after closing, and stop navigation relative to weapon reach instead of pursuing to body contact.

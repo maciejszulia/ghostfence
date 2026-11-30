@@ -407,6 +407,39 @@ planes. Both changes apply in Dark Messiah first-person mode without moving the
 eye, changing animation timing, or listing individual equipment IDs. Existing
 recipe-38 imports remain compatible.
 
+## Throwing corpses
+
+The grab binding (default **G**, Options > Scripts > Brutal Morrowind) now also
+picks up an intact NPC corpse that lies in ragdoll physics. Attack (the stock
+*Use* action) throws it and the grab binding drops it, exactly as for small
+items. Both bindings can be reassigned; no new binding is added. The corpse
+keeps its current pose while held and is carried with the two-handed grip.
+Severed corpses, creatures and living ragdolls cannot be grabbed whole; their
+loose head or limbs remain grabbable as before.
+
+The throw speed depends only on the thrower's modified Strength:
+
+$$v = 300 + 6 \cdot \operatorname{clamp}(\mathrm{Strength}, 0, 100)\ \text{units/s}$$
+
+Adrenaline and the item mass factors do not apply to corpses. During flight
+every body of the ragdoll is tested against static world geometry, doors and
+terrain. The impact speed is the approach velocity of the touching body from
+the previous physics step, projected on the surface normal:
+$v_n = \max(0, -\vec v \cdot \hat n)$. When $v_n \ge 600$ units/s, the corpse
+loses all four limbs through the existing limb-severing path, sprays blood at
+the contact and leaves world blood splatters on the struck surface and a pool
+below. Only the first qualifying contact of a throw counts. A body that lands
+after a normal arc falls at about 430 units/s and stays intact. A head-on wall
+hit needs Strength 50 or more.
+
+All numbers are tuning hypotheses in `apps/openmw/mwphysics/corpsethrow.hpp`.
+The feature follows the **Grab and throw bodies** option (`brutal corpse throw`
+in `settings.cfg`), which also requires Ragdoll and Grab and throw items.
+Breaking apart additionally requires Dismemberment and blood follows the blood
+effect and world blood options. Scripts can start the same sequence without
+input through `I.BrutalObjectGrab.grab(corpse)` followed by
+`I.BrutalObjectGrab.throwStart()` and `I.BrutalObjectGrab.throwRelease()`.
+
 ## Validation
 
 The first-person clothing fix was checked on 16 native cuirass/robe forms, with

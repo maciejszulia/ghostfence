@@ -171,7 +171,7 @@ namespace MWPhysics
         float sweepHeldPose(const osg::Vec3f& from, const osg::Vec3f& to,
             const osg::Quat& rotation) const;
         bool releaseHeldObject(const btCollisionObject* owner, const osg::Vec3f& linearVelocity,
-            const osg::Vec3f& angularVelocity, bool thrown, bool adrenaline, float mass);
+            const osg::Vec3f& angularVelocity, bool thrown, bool adrenaline, float mass, bool corpse = false);
         bool hasHeldObject() const;
         osg::Vec3f getHeldCenter() const;
         struct FlyingObjectHit
@@ -194,6 +194,8 @@ namespace MWPhysics
             float speed = 0.f;
         };
         std::vector<DynamicObjectImpact> takeDynamicImpacts();
+        // First static-surface contact of a thrown whole corpse that is fast enough to gib it.
+        std::vector<DynamicObjectImpact> takeCorpseImpacts();
 
         // Thread safe wrappers
         void rayTest(const btVector3& rayFromWorld, const btVector3& rayToWorld,
@@ -307,6 +309,9 @@ namespace MWPhysics
             btVector3 prevOrigin{ 0, 0, 0 };
             btRigidBody* secondBody = nullptr;
             btVector3 secondPrevOrigin{ 0, 0, 0 };
+            // Thrown whole corpse: every body and its velocity after the previous step.
+            std::vector<btRigidBody*> corpseBodies{};
+            std::vector<btVector3> corpseVelocities{};
         };
         std::vector<FlyingObjectState> mFlyingObjects;
         struct ActorIgnoreEntry
@@ -319,6 +324,7 @@ namespace MWPhysics
         mutable std::mutex mImpactQueueMutex;
         std::vector<FlyingObjectHit> mFlyingHits;
         std::vector<DynamicObjectImpact> mDynamicImpacts;
+        std::vector<DynamicObjectImpact> mCorpseImpacts;
         void updateFlyingObjectsUnsafe(btScalar dt);
         void collectDynamicImpactsUnsafe(btScalar dt);
         // A thin loose item whose centre of mass crossed a static floor within one step is returned to
