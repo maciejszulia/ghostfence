@@ -7,6 +7,7 @@ endif()
 # script list is appended to builtin.omwscripts (see files/data-mw), so the
 # mod is always loaded. Each feature has its own switch in the mod settings.
 set(BRUTAL_DATA_FILES
+    l10n/BrutalEmission/en.yaml
     l10n/BrutalMorrowind/en.yaml
     l10n/BrutalMorrowind/ru.yaml
     scripts/brutal_morrowind/actor.lua
@@ -24,6 +25,10 @@ set(BRUTAL_DATA_FILES
     scripts/brutal_morrowind/config.lua
     scripts/brutal_morrowind/decapitation.lua
     scripts/brutal_morrowind/effects_global.lua
+    scripts/brutal_morrowind/emission/global.lua
+    scripts/brutal_morrowind/emission/logic.lua
+    scripts/brutal_morrowind/emission/player.lua
+    scripts/brutal_morrowind/emission/settings_menu.lua
     scripts/brutal_morrowind/feedback_player.lua
     scripts/brutal_morrowind/global.lua
     scripts/brutal_morrowind/input_bindings.lua
